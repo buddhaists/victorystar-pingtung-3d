@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>飛越勝利星村創意生活園區（屏東市）3D 地景地圖</title>
+<meta name="description" content="從空中飛越屏東市勝利星村：認識日治官舍、戰後眷村與現代文創園區的 3D 語音導覽地圖。">
+<meta name="theme-color" content="#1d2624">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="飛越勝利星村">
+<meta property="og:title" content="飛越勝利星村創意生活園區 3D 地景地圖">
+<meta property="og:type" content="website">
+<meta property="og:image" content="./icons/icon-512.png">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body class="loading">
+<canvas id="view" aria-label="勝利星村 3D 地景，可拖曳旋轉與縮放"></canvas>
+<div id="wash" aria-hidden="true"><b></b><span></span></div>
+
+<header id="top">
+  <h1>飛越勝利星村<small>屏東市 3D 地景地圖</small></h1>
+  <div id="era" role="radiogroup" aria-label="時空年代切換">
+    <button role="radio" data-era="jp">日治官舍<small>1928–1945</small></button>
+    <button role="radio" data-era="post">戰後眷村<small>1945–2007</small></button>
+    <button role="radio" data-era="now">現代星村<small>2007–今</small></button>
+  </div>
+  <nav id="menu" aria-label="功能選單">
+    <button data-panel="stops">站點</button><button data-panel="info">資訊</button><button data-panel="studio">建築解析</button><button data-panel="learn">學習任務</button><button id="night" aria-pressed="false">夜間</button><button data-panel="settings">設定</button>
+  </nav>
+</header>
+
+<aside id="drawer" aria-live="off" hidden><header><h2></h2><button id="drawerClose" aria-label="關閉面板">關閉</button></header><div id="drawerBody"></div></aside>
+
+<section id="card" role="dialog" aria-modal="false" aria-labelledby="cardTitle" hidden><header><h2 id="cardTitle"></h2><button id="cardClose" aria-label="關閉對話">關閉</button></header><p id="cardText"></p><div id="cardOpts"></div></section>
+
+<footer id="dash">
+  <div id="gauges" class="plate" aria-label="飛行儀表板">
+    <div class="dials"><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas></div>
+    <dl id="readout"><div><dt>高度</dt><dd id="rAlt">0 m</dd></div><div><dt>空速</dt><dd id="rSpd">0</dd></div><div><dt>航向</dt><dd id="rHdg">000°</dd></div><div class="ll"><dt>座標</dt><dd id="rLL">22.67845°N 120.48430°E</dd></div></dl>
+  </div>
+  <div id="center">
+    <div id="caption" aria-live="polite"><p id="capName"></p><p id="capText"></p></div>
+    <div id="track" aria-label="導覽進度"></div>
+    <div id="bars"><div id="transport">
+      <button id="bPrev" aria-label="上一站">上一站</button><button id="bPlay" class="main">暫停</button><button id="bNext" aria-label="下一站">下一站</button><i></i>
+      <button id="bHome">回到全景</button><button id="bRestart">重新飛越</button>
+    </div>
+    <div id="modes" role="radiogroup" aria-label="視角切換"><button role="radio" data-mode="tour">自動巡航</button><button role="radio" data-mode="orbit">高空鳥瞰</button><button role="radio" data-mode="fly">低空飛越</button><button role="radio" data-mode="walk">巷弄漫步</button></div></div>
+  </div>
+  <div id="mapPlate" class="plate"><canvas id="mini" aria-label="小地圖，點擊可飛往該處"></canvas><p><span id="prog">0/14 站</span><span id="found">探索 0</span></p></div>
+</footer>
+<div id="stick" hidden aria-hidden="true"><i></i></div>
+<div id="lift" hidden><button data-k="up" aria-label="加速或上升">快</button><button data-k="down" aria-label="減速">慢</button></div>
+<div id="toast" role="status"></div>
+<a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">街廓資料 © OpenStreetMap contributors</a>
+
+<main id="intro">
+  <div class="box">
+    <p class="where">22.678°N　120.484°E　屏東市</p>
+    <h2>飛越<br>勝利星村</h2>
+    <p class="lead">從 1927 年飛行聯隊進駐的官舍，到炊煙四起的眷村，再到今日的創意生活園區。坐上復古複葉機，看一座村子如何走過近百年。</p>
+    <div id="load"><i></i></div><p id="loadText">準備起飛</p>
+    <div class="go"><button id="goTour" class="main" disabled>開始飛越導覽</button><button id="goFree" disabled>自由探索</button></div>
+    <p class="hint">建議開啟聲音。桌面可拖曳旋轉、滾輪縮放；手機可單指旋轉、雙指縮放。</p>
+  </div>
+</main>
+<noscript><p class="fatal">這個網站需要啟用 JavaScript 才能顯示 3D 場景。</p></noscript>
+<script>
+  if (location.protocol === 'file:') document.getElementById('loadText').innerHTML = '瀏覽器不允許直接開啟檔案載入 3D 模組。<br>請依 README 說明啟動本機伺服器，或發布到 GitHub Pages 後瀏覽。';
+</script>
+<script src="./vendor/tone/Tone.js" defer></script>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
