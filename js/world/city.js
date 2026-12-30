@@ -45,7 +45,7 @@ export function buildCity(layers, mats, trees, { lite }) {
     const R = rng(P.length * 31 + Math.abs(P[0][0] | 0)), xs = P.map(p => p[0]), zs = P.map(p => p[1]), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...zs), d = Math.max(...zs), N = k === 'park' ? Math.min(70, (b - a) * (d - c) / 420) : 0;
     for (let i = 0; i < N; i++) { const x = a + R() * (b - a), z = c + R() * (d - c); if (inPoly(x, z, P)) trees.push([x, z, ['banyan', 'mango', 'palm', 'banyan'][(R() * 4) | 0], .7 + R() * .5]); }
   }
-  for (const [k, P] of Object.entries(map.zones)) { const park = k === 'desheng' || k === 'kongxiang'; flat(S.now, park ? 'grass' : 'concrete', P, .012, park ? 0xd9dfbd : 0xcfc3aa); flat(S.post, 'soil', P, .012, 0xc9b88f); }
+  for (const [k, P] of Object.entries(map.zones)) { const park = k === 'desheng' || k === 'kongxiang'; const lawn = park || k === 'sun'; flat(S.now, lawn ? 'grass' : 'concrete', P, .012, lawn ? 0xd9dfbd : 0xcfc3aa); flat(S.post, 'soil', P, .012, 0xc9b88f); }
   for (const [x0, z0, x1, z1] of [[-206.5, -72, -200, 5], [-175, -73, -168, 5], [-232, -54, -150, -51.5], [-229, -33, -149, -30.5], [-176, -217, -67, -211], [-152, -245, -147.5, -188], [-97, -247, -92.5, -190]]) S.now.poly('washed', [[x0, .03, z1], [x1, .03, z1], [x1, .03, z0], [x0, .03, z0]], 0xefe3cc);
   for (const [n, P] of map.others) {
     const g0 = Math.abs(P.reduce((s, p, i) => s + (P.at(i - 1)[0] * p[1] - p[0] * P.at(i - 1)[1]), 0)) / 2; if (n.includes('武德殿')) { const xs = P.map(p => p[0]), zs = P.map(p => p[1]); S.all.push((Math.min(...xs) + Math.max(...xs)) / 2, 0, (Math.min(...zs) + Math.max(...zs)) / 2, -.3); body(S.all, 19, 14, { h: 4.2 }); hipRoof(S.all, 19, 14, 4.75, 4.2, 1.2, { oni: 1.6 }); S.all.pop(); continue; }

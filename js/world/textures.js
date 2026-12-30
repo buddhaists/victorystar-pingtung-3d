@@ -44,19 +44,23 @@ function roofTile() {
   });
   return { map: tex(col, 2.24, 2.24), bumpMap: tex(bump, 2.24, 2.24, false) };
 }
-/** 雨淋板：水平搭接木板，每片約 0.2m。 */
-function boards() {
+/** 雨淋板：水平搭接木板，每片約 0.2m。base／vary 控制漆色：素木、成功區深炭色等。 */
+function boards(base = [122, 88, 60], vary = 24, grain = ['40,24,12', '200,160,120']) {
   const S = 512, N = 8, k = S / N, R = rng(11);
   const col = canvas(S, S, g => {
     for (let i = 0; i < N; i++) {
-      const b = R() * 24; g.fillStyle = `rgb(${122 + b},${88 + b * .8},${60 + b * .6})`; g.fillRect(0, i * k, S, k);
-      for (let j = 0; j < 46; j++) { g.fillStyle = `rgba(${R() > .5 ? '40,24,12' : '200,160,120'},${.05 + R() * .12})`; g.fillRect(R() * S, i * k + R() * k, 60 + R() * 260, 1); }
+      const b = R() * vary; g.fillStyle = `rgb(${base[0] + b},${base[1] + b * .8},${base[2] + b * .6})`; g.fillRect(0, i * k, S, k);
+      for (let j = 0; j < 46; j++) { g.fillStyle = `rgba(${R() > .5 ? grain[0] : grain[1]},${.05 + R() * .12})`; g.fillRect(R() * S, i * k + R() * k, 60 + R() * 260, 1); }
       g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, i * k + k - 5, S, 5); g.fillStyle = 'rgba(255,225,190,.14)'; g.fillRect(0, i * k, S, 3);
       g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect((R() * S) | 0, i * k, 2, k);
     }
   });
   const bump = canvas(S, S, g => { for (let i = 0; i < N; i++) { const l = g.createLinearGradient(0, i * k, 0, i * k + k); l.addColorStop(0, '#333'); l.addColorStop(.88, '#fff'); l.addColorStop(.93, '#000'); g.fillStyle = l; g.fillRect(0, i * k, S, k); } });
   return { map: tex(col, 1.7, 1.7), bumpMap: tex(bump, 1.7, 1.7, false) };
+}
+/** 聯隊長官舍：白色雨淋板，板縫漆藍色橫條。 */
+function boardsBlue() {
+  return tex(canvas(256, 256, (g, w, h) => { g.fillStyle = '#f1f2ee'; g.fillRect(0, 0, w, h); for (let i = 0; i < 4; i++) { const y = i * h / 4; g.fillStyle = '#27479a'; g.fillRect(0, y, w, 13); g.fillStyle = 'rgba(20,30,60,.28)'; g.fillRect(0, y + 13, w, 5); g.fillStyle = 'rgba(120,130,140,.18)'; g.fillRect(0, y + 38, w, 2); } }), 1.32, 1.32);
 }
 function brick() {
   const W = 512, H = 512, rows = 16, h = H / rows, cols = 8, w = W / cols, R = rng(5);
@@ -107,12 +111,12 @@ function fields() {
   }), 900, 900);
 }
 /** 木格玻璃窗與其夜間發光圖。 */
-function windowTex() {
+function windowTex(frame = '#4c3422', curtain = null) {
   const draw = e => (g, w, h) => {
     const l = g.createLinearGradient(0, 0, w, h);
     if (e) { l.addColorStop(0, '#ffc777'); l.addColorStop(1, '#ff9d47'); } else { l.addColorStop(0, '#6d7f83'); l.addColorStop(.5, '#a9b8b4'); l.addColorStop(1, '#54666a'); }
-    g.fillStyle = l; g.fillRect(0, 0, w, h);
-    g.fillStyle = e ? '#000' : '#4c3422';
+    g.fillStyle = l; g.fillRect(0, 0, w, h); if (curtain && !e) { g.fillStyle = curtain; g.fillRect(0, h * .02, w, h); g.fillStyle = 'rgba(0,0,0,.10)'; for (let i = 0; i < 12; i++) g.fillRect(i * w / 12, 0, 6, h); }
+    g.fillStyle = e ? '#000' : frame;
     const fr = 9; g.fillRect(0, 0, w, fr); g.fillRect(0, h - fr, w, fr);
     for (let i = 0; i <= 4; i++) g.fillRect(Math.min(w - fr, i * w / 4 - fr / 2), 0, i % 2 ? fr + 4 : fr, h);
     for (let i = 1; i < 4; i++) g.fillRect(0, i * h / 4, w, 5);
@@ -173,6 +177,24 @@ export function glowTex() {
 export function cloudTex(seed) {
   return new THREE.CanvasTexture(canvas(256, 128, (g) => { const R = rng(seed); for (let i = 0; i < 42; i++) { const a = R() * 6.28, d = Math.sqrt(R()), x = 128 + Math.cos(a) * d * 78, y = 72 + Math.sin(a) * d * 26, r = 14 + R() * 26, l = g.createRadialGradient(x, y, 0, x, y, r); l.addColorStop(0, 'rgba(255,255,255,.30)'); l.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = l; g.fillRect(x - r, y - r, 2 * r, 2 * r); } }));
 }
+/** 《向左走向右走》鐘面：light＝灰白盤面與阿拉伯數字；否則為古銅色羅馬數字。 */
+export function dialTex(light) {
+  const t = new THREE.CanvasTexture(canvas(512, 512, (g, w) => {
+    const c = w / 2; g.fillStyle = light ? '#cfd3d3' : '#4d3b28'; g.beginPath(); g.arc(c, c, c, 0, 7); g.fill(); const R = rng(light ? 71 : 72);
+    for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(${R() > .5 ? '30,30,30' : '255,250,230'},${R() * .07})`; g.fillRect(R() * w, R() * w, 5, 3); }
+    const ink = light ? '#5c6468' : '#e0b04a'; g.strokeStyle = ink; g.fillStyle = ink; g.lineWidth = 9; g.beginPath(); g.arc(c, c, c - 9, 0, 7); g.stroke(); g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (light) { const S = [92, 62, 66, 60, 60, 92, 74, 86, 56, 118, 84, 60]; for (let i = 1; i <= 12; i++) { const a = i * Math.PI / 6; g.font = `700 ${S[i % 12]}px Georgia,serif`; g.fillText(i, c + Math.sin(a) * 184, c - Math.cos(a) * 184); } g.lineWidth = 2; g.beginPath(); g.arc(c, c, 118, 0, 7); g.stroke(); }
+    else { g.lineWidth = 6; for (const r of [150, 66]) { g.beginPath(); g.arc(c, c, r, 0, 7); g.stroke(); } const N = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI']; g.font = '700 50px Georgia,serif'; for (let i = 0; i < 12; i++) { g.save(); g.translate(c, c); g.rotate(i * Math.PI / 6); g.fillText(N[i], 0, -198); g.rotate(Math.PI / 12); g.fillRect(-2, -150, 4, 84); g.restore(); } }
+  })); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; return t;
+}
+/** 星星廣場的銅地圖：依「1940 年屏東街道圖」意象繪製的方格街道（示意，非臨摹原圖）。 */
+export function mapDiscTex() {
+  const t = new THREE.CanvasTexture(canvas(512, 512, (g, w) => {
+    const c = w / 2; g.fillStyle = '#4b463c'; g.fillRect(0, 0, w, w); speckle(g, w, w, 5000, ['rgba(160,130,80,.25)', 'rgba(20,18,14,.3)'], 1, 4, 19); g.strokeStyle = '#a98d58'; g.save(); g.beginPath(); g.arc(c, c, 226, 0, 7); g.clip(); g.lineWidth = 4;
+    g.translate(c, c); g.rotate(-.06); for (let i = -6; i < 7; i++) { g.beginPath(); g.moveTo(i * 40, -240); g.lineTo(i * 40, 60); g.moveTo(-240, i * 34 - 70); g.lineTo(240, i * 34 - 70); g.stroke(); } g.rotate(-.35); g.fillStyle = '#4b463c'; g.fillRect(-300, 70, 600, 200); for (let i = -7; i < 8; i++) { g.beginPath(); g.moveTo(i * 34, 70); g.lineTo(i * 34, 190); g.stroke(); } for (let j = 0; j < 4; j++) { g.beginPath(); g.moveTo(-260, 74 + j * 36); g.lineTo(260, 74 + j * 36); g.stroke(); } g.lineWidth = 8; g.setLineDash([16, 9]); g.beginPath(); g.moveTo(-260, 196); g.lineTo(260, 196); g.stroke(); g.restore();
+    g.lineWidth = 12; g.beginPath(); g.arc(c, c, 236, 0, 7); g.stroke();
+  })); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; return t;
+}
 /** 文字招牌／路面標字。 */
 export function textTex(text, { w = 512, h = 128, bg = null, fg = '#fff', font = SERIF, size = 72, weight = 700, vertical = false, border = null, sub = '' } = {}) {
   const c = canvas(w, h, g => {
@@ -191,10 +213,10 @@ export function makeMaterials(aniso) {
   const S = (o, night) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, metalness: 0, ...o }); if (night !== undefined) { m.userData.night = night; m.emissiveIntensity = 0; } return m; };
   // 不需要反光的大面積材質改用 Lambert，內顯也能順暢
   const D = (o, night) => { const { roughness, metalness, ...r } = o, m = new THREE.MeshLambertMaterial({ vertexColors: true, ...r }); if (night !== undefined) { m.userData.night = night; m.emissiveIntensity = 0; } return m; };
-  const win = windowTex(), M = {
-    tile: S({ ...roofTile(), bumpScale: 3, roughness: .62 }), boards: D({ ...boards(), bumpScale: 2 }), brick: D({ ...brick(), bumpScale: 1.5 }),
+  const win = windowTex(), glassW = windowTex('#f0ede2'), glassG = windowTex('#f0ede2', 'rgba(24,122,92,.86)'), M = {
+    tile: S({ ...roofTile(), bumpScale: 3, roughness: .62 }), boards: D({ ...boards(), bumpScale: 2 }), boardsD: D({ ...boards([46, 52, 60], 13, ['12,14,18', '120,130,142']), bumpScale: 2 }), boardsW: D({ map: boardsBlue() }), brick: D({ ...brick(), bumpScale: 1.5 }),
     plaster: D({ map: plaster() }), washed: D({ map: washed() }), concrete: D({ map: concrete() }), wood: D({ map: wood(), roughness: .8 }),
-    window: S({ ...win, roughness: .25, emissive: 0xffffff }, 1.5), louver: D({ map: slats(false, '#4b3726', '#17110c', 9) }), vent: D({ map: slats(true, '#55524c', '#0e0d0c', 6) }),
+    window: S({ ...win, roughness: .25, emissive: 0xffffff }, 1.5), winW: S({ ...glassW, roughness: .3, emissive: 0xffffff }, 1.5), winG: S({ ...glassG, roughness: .4, emissive: 0xffffff }, 1.2), louver: D({ map: slats(false, '#4b3726', '#17110c', 9) }), vent: D({ map: slats(true, '#55524c', '#0e0d0c', 6) }),
     redgate: D({ map: gateTex('#c8392a', 'rgba(96,18,12,.75)'), roughness: .55 }), woodgate: D({ map: gateTex('#7b5a3c', 'rgba(40,24,12,.7)') }),
     asphalt: D({ map: asphalt(), roughness: .95 }), grass: D({ map: grass(), roughness: 1 }), soil: D({ map: soil(), roughness: 1 }),
     paint: D({ roughness: .6 }), metal: S({ roughness: .35, metalness: .75 }), dark: D({ color: 0x15120f, roughness: 1 }),

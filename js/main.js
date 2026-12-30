@@ -24,7 +24,7 @@ class App {
   }
   async init() {
     const bar = $('#load i'), tx = $('#loadText'), P = (v, t) => { bar.style.width = v * 100 + '%'; tx.textContent = t; }; P(.04, '調製黑瓦、雨淋板與洗石子'); await new Promise(r => setTimeout(r, 30));
-    await this.world.build(P); const g = this.world.general, y = STOPS.find(s => s.id === 'yard'); if (g.shelter) y.target = [g.shelter[0] - 3, 1, g.shelter[1] - 1];
+    await this.world.build(P); const g = this.world.general, y = STOPS.find(s => s.id === 'yard'); if (g.shelter) y.target = [g.shelter[0] - 2, 1, g.shelter[1]];
     this.studio = new Studio(this.world.mats); this.inst = new Instruments($('#gauges')); this.mini = new Minimap($('#mini'), STOPS, (x, z) => this.jump(x, z)); this.panels = new Panels(this); this.bind(); this.resize(); this.setEra('now', true); this.progress();
     this.world.setHour(20); this.renderer.compile(this.scene, this.cam); this.world.setHour(9.5); this.renderer.compile(this.scene, this.cam); P(1, '準備完成，可以起飛'); document.body.classList.remove('loading'); document.body.classList.add('intro'); for (const b of ['#goTour', '#goFree']) $(b).disabled = false; $('#goTour').focus({ preventScroll: true }); this.clock = performance.now(); requestAnimationFrame(t => this.frame(t));
   }

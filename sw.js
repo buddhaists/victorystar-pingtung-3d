@@ -1,5 +1,5 @@
 /* 離線快取：安裝時預先存下全部檔案。修改任何檔案後，請更新 VERSION 讓使用者取得新版。 */
-const VERSION = 'v1.0.1', CACHE = 'victorystar-' + VERSION;
+const VERSION = 'v1.1.0', CACHE = 'victorystar-' + VERSION;
 const FILES = [
   './', './index.html', './manifest.json', './css/style.css',
   './js/main.js', './js/audio.js', './js/narrator.js', './js/data/map-data.js',

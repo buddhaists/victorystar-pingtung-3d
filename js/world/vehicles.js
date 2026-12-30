@@ -22,15 +22,12 @@ export function transport(mats) {
   B.box('metal', 0, .6, -8, .16, 3.4, 1.7, al, ALL); B.box('paint', 0, 2.6, -8, .18, .7, 1.72, 0x24437c, ALL); B.box('dark', 0, .95, 6.3, 1.7, .45, .9, 0, ALL);
   g.add(B.build(mats)); g.userData.props = []; for (const s of [-1, 1]) { const p = prop(mats, 1.7, 3, 0x333333); p.position.set(s * 4.2, 0, 4.15); g.add(p); g.userData.props.push(p); } return g;
 }
-/** 以飛機副油箱改製的水塔。 */
+/** 副油箱水塔裝置：深灰混凝土樹形柱（喇叭座、中段橢圓環），上下托著兩枚水平副油箱。 */
 export function dropTankTower(mats) {
-  const B = new Builder(), g = new THREE.Group(), st = 0x6e7b78;
-  for (const x of [-1.1, 1.1]) for (const z of [-1.5, 1.5]) { B.beam('metal', [x * 1.25, 0, z * 1.1], [x, 5.2, z], .14, .14, st); B.box('concrete', x * 1.25, 0, z * 1.1, .5, .25, .5); }
-  for (const y of [1.6, 3.4, 5.1]) { const k = 1.25 - .25 * y / 5.2, x = 1.1 * k, z = 1.5 * (1.1 - .1 * y / 5.2); for (const s of [-1, 1]) { B.beam('metal', [-x, y, s * z], [x, y, s * z], .09, .09, st); B.beam('metal', [s * x, y, -z], [s * x, y, z], .09, .09, st); if (y < 5) { B.beam('metal', [-x, y, s * z], [x, y + 1.75, s * z], .05, .05, st); B.beam('metal', [s * x, y, -z], [s * x, y + 1.75, z], .05, .05, st); } } }
-  B.push(0, 6.05, 0); lathe(B, 'metal', [[-3.6, .03], [-3, .34], [-1.8, .72], [0, .88], [1.8, .74], [3, .36], [3.6, .03]], 0xc9ced0, 20); for (const z of [-1.1, 1.1]) { const r = new THREE.TorusGeometry(.86, .05, 6, 24); B.push(0, 0, z); B.geo('metal', r, 0x59625f); B.pop(); } B.box('paint', 0, -.12, -2.9, .06, 1.1, .9, 0xa8291f, ALL); B.box('paint', 0, -.12, -2.9, 1.5, .06, .8, 0xa8291f, ALL); B.cyl('metal', 0, .8, 0, .22, .22, .18, 12, 0x7d8683); B.pop();
-  B.beam('metal', [.75, 0, .2], [.75, 5.5, .2], .09, .09, 0x8a6f52); for (let i = 0; i < 13; i++) B.box('metal', 0, .5 + i * .4, 1.72 - i * .012, .5, .04, .04, st, ALL); for (const s of [-.25, .25]) B.beam('metal', [s, 0, 1.75], [s, 5.4, 1.58], .04, .04, st);
-  B.box('concrete', .95, 0, .5, 1.1, .45, .9); B.box('water', .95, .4, .5, .9, .06, .7); g.add(B.build(mats));
-  const stream = new THREE.Mesh(new THREE.CylinderGeometry(.03, .045, .6, 8), new THREE.MeshStandardMaterial({ color: 0xbfe2ea, transparent: true, opacity: .75, roughness: .1 })); stream.position.set(.95, .75, .32); stream.visible = false; g.add(stream); g.userData.stream = stream; return g;
+  const B = new Builder(), g = new THREE.Group(), c = 0x74787a, tank = (y, r, z = 0) => { B.push(0, y, z, r); lathe(B, 'paint', [[-2.3, .03], [-1.95, .2], [-1.2, .4], [0, .48], [1.2, .41], [1.95, .22], [2.3, .03]], 0x9da5a7, 22); for (const q of [-.75, .75]) { B.push(0, 0, q); B.geo('paint', new THREE.TorusGeometry(.45, .025, 6, 28), 0x6b7376); B.pop(); } B.cyl('paint', 0, .44, .2, .09, .09, .1, 12, 0x5b6265); B.pop(); };
+  B.cyl('concrete', 0, 0, 0, .62, 1.05, .35, 28, c); B.cyl('concrete', 0, .35, 0, .3, .62, .85, 28, c); B.push(0, 2.02, 0); B.geo('concrete', new THREE.TorusGeometry(.62, .2, 12, 40).scale(1, 1.36, 1), c, 2); B.pop();
+  B.cyl('concrete', 0, 2.95, 0, .26, .24, 1.75, 20, c); for (const s of [-1, 1]) { B.beam('concrete', [s * .1, 2.75, 0], [s * .62, 3.12, 0], .2, .2, c); B.beam('concrete', [0, 4.2, s * .05], [s * .3, 4.62, s * .55], .16, .16, c); }
+  tank(3.5, .35, .1); tank(5.05, 1.35); g.add(B.build(mats)); return g;
 }
 export function bicycle(mats) {
   const B = new Builder(), c = 0x1d2a26, g = new THREE.Group(); for (const z of [-.52, .52]) { B.push(0, .34, z, Math.PI / 2); B.geo('dark', new THREE.TorusGeometry(.33, .022, 6, 24)); for (let i = 0; i < 6; i++) { B.push(0, 0, 0, 0, 0, i * Math.PI / 6); B.box('metal', 0, -.32, 0, .008, .64, .008, 0xaaaaaa); B.pop(); } B.pop(); }

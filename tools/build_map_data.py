@@ -83,7 +83,10 @@ def orect(P):
     return [cx, cz, w/2, d/2, th]
 
 # ---------- 歷史官舍 ----------
-SP = {1049883209: 'general', 1050448289: 'sun'}
+SP = {1049883209: 'general'}
+WC = (-0.29, -30.08)                           # 星星廣場旁的公共廁所（現代建物）
+SUN = dict(id=1, z='chenggong', r=[26, 412, 7.9, 13.9, 1.92], s='sun', src='sat')   # 孫立人行館：成功路北側，OSM 尚無輪廓，依衛星影像量測
+SUN_SITE = [(2, 389), (62, 389), (67, 423.5), (8, 446.5)]
 her, others = [], []
 for e in els:
     if e['type'] != 'way' or 'building' not in e.get('tags', {}): continue
@@ -110,8 +113,10 @@ for h in her:                                  # 玄關朝向最近的街巷（�
         px, pz = cx+fx*hd, cz+fz*hd
         best.append((min(math.hypot(x-px, z-pz)-r for x, z, r in ped if (x-px)*fx+(z-pz)*fz > 0), a))
     if h['s'] == 'general': h['r'][4] = max(best, key=lambda b: math.cos(b[1]))[1]  # 面向青島街（南）
-    elif h['s'] == 'sun': h['r'][4] = max(best, key=lambda b: math.sin(b[1]))[1]     # 面向中山路（東）
-    else: h['r'][4] = min(best)[1]
+    if math.hypot(cx-WC[0], cz-WC[1]) < 2: h['s'] = 'wc'
+    if h['id'] == 1050448297:                  # 中山路 56 號，推定為第八聯隊長官舍：面向中山路（西）
+        h['s'] = 'wing'; h['r'] = [cx, cz, hd, hw, max((th+math.pi/2*k for k in range(4)), key=lambda a: -math.sin(a))]
+    if not h['s'] or h['s'] == 'wc': h['r'][4] = min(best)[1]
     h['y'] = [.5, .5, .5, .5]              # 左 右 後 前
 def yard(h, y):
     cx, cz, hw, hd, th = h['r']; c, s = math.cos(th), math.sin(th)
@@ -125,6 +130,10 @@ for step in range(18):
         bad = y[k] > lim or road_hit(*Y, 1.0, False) or any(o is not h and math.hypot(o['r'][0]-Y[0], o['r'][1]-Y[1]) < 60 and overlap(Y, tuple(v+(.3 if q in (2, 3) else 0) for q, v in enumerate(yard(o, o['y'])))) for o in her)
         if bad: live.discard((i, k))
         else: h['y'] = y
+
+for h in her:
+    if h['s'] == 'wc': h['y'][2] = 9.0       # 舊官舍後院延伸到榕樹旁，容納防空壕與消防槽
+SUN['y'] = [.5]*4; her.append(SUN); zones['sun'] = SUN_SITE
 
 # ---------- 周邊街屋（依路網推估的示意量體） ----------
 GREEN = {}

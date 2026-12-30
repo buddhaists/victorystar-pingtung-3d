@@ -30,29 +30,31 @@ export class World {
     for (const list of Object.values(groups)) {
       const b = {}; for (const k of ['all', 'jp', 'post', 'now', 'old', 'bin']) b[k] = new Builder();
       for (const [h, i] of list) {
-        const park = h[0] === 'desheng' || h[0] === 'kongxiang', L = park ? { all: b.old, jp: b.jp, post: b.post, now: b.bin } : { all: b.all, jp: b.jp, post: b.post, now: b.now };
-        const out = { trees, shrubs: [], lanterns: [], colliders: [] }, info = buildHouse(L, h, i, out, { houseB: L.all }); this.houses.push(info);
-        for (const s of out.shrubs) { if (park) { s[3] ||= 0; s[4] = 'old'; } shrubs.push(s); } for (const c of out.colliders) { c.lay = park ? 'old' : 'all'; this.colliders.push(c); } for (const l of out.lanterns) lanterns.push([l[0], l[1], l[2], park ? 'post' : 'paved']);
-        if (park) { const r = { shrubs, colliders: [], glow: [] }; buildRuin(b.now, h, i, r); for (const g of r.glow) this.glows.push({ p: V3(g[0], g[1], g[2]), c: g[3] ? [1, .38, .26] : [.25, .85, .8], s: 6, lay: 'now' }); for (const c of r.colliders) { c.lay = 'now'; this.colliders.push(c); } }
+        const kept = i === 55, park = !kept && (h[0] === 'desheng' || h[0] === 'kongxiang'), L = park ? { all: b.old, jp: b.jp, post: b.post, now: b.bin, old: b.old } : { all: b.all, jp: b.jp, post: b.post, now: b.now, old: b.old };   // #55 為得勝區完整保留的建築
+        const out = { trees, shrubs: [], lanterns: [], colliders: [] }, info = buildHouse(L, h, i, out); this.houses.push(info);
+        for (const s of out.shrubs) { if (park) { s[3] ||= 0; s[4] = 'old'; } shrubs.push(s); } for (const c of out.colliders) { c.lay = park ? 'old' : c.lay || 'all'; this.colliders.push(c); } for (const l of out.lanterns) lanterns.push([l[0], l[1], l[2], park ? 'post' : 'paved']);
+        if (park && i !== 48 && i !== 49) { const r = { shrubs, colliders: [], glow: [] }; buildRuin(b.now, h, i, r, { skip: { 52: [0], 53: [2], 56: [2], 57: [0] }[i] }); for (const g of r.glow) this.glows.push({ p: V3(g[0], g[1], g[2]), c: g[3] ? [1, .38, .26] : [.25, .85, .8], s: 6, lay: 'now' }); for (const c of r.colliders) { c.lay = 'now'; this.colliders.push(c); } }
       }
       b.bin.bins.clear(); for (const k of ['all', 'jp', 'post', 'now', 'old']) layers[k].add(b[k].build(mats));
     }
     progress(.62, '種下老榕樹與玉蘭花'); await tick();
-    trees.push([36, -14.5, 'banyan', .72], [14.2, -17, 'magnolia', .8], [-206, -73, 'banyan', .8], [-150, -30, 'banyan', .6], [-24, -40, 'banyan', .7]); buildNature(trees, shrubs, layers);
+    trees.push([13, -46, 'banyan', 1.05], [14.2, -17, 'magnolia', .8], [-172, -47, 'banyan', 1.1], [40, 424, 'mango', 1], [57, 409, 'mango', .9], [50, 396, 'mango', .85], [14, 397, 'mango', 1], [9, 432, 'banyan', .7], [-24, -40, 'banyan', .7]);
+    const clear = t => ![[-217.8, -37], [-188.9, -39], [-217, -15.7], [-187.7, -17]].some(([x, z]) => Math.abs(t[0] - x) < 6.5 && t[1] > z - 3 && t[1] < z + 11) && Math.hypot(t[0] + 122, t[1] + 214) > 13;   // 裝置正面不種樹
+    buildNature(trees.filter(clear), shrubs.filter(s => s[4] === 'old' || clear(s)), layers);
     // ---- 地標 ----
-    const strings = []; buildPlaza(layers.now, mats, { strings }); const art = buildArt(layers.now, mats); this.anim.push(...art.anim); buildAirfield(layers, mats); const apron = (g, lay, x, z, r, s = 1) => { const c = Math.cos(.17), n = Math.sin(.17); g.position.set(-2313 + c * x + n * z, 1.75 * s, 690 - n * x + c * z); g.rotation.y = .17 + r; g.scale.setScalar(s); layers[lay].add(g); }; for (let i = 0; i < (lite ? 2 : 5); i++) apron(biplane(mats), 'jp', 330 + i * 62, -122, 0, 1.5); for (let i = 0; i < 2; i++) apron(transport(mats), 'paved', 400 + i * 150, -118, 0, 1.3);
+    const strings = []; buildPlaza(layers.now, mats, { strings }); const art = buildArt(layers.now, mats); this.anim.push(...art.anim); this.nightMats.push(...layers.now.userData.night); for (const [x, y, z, k] of art.glow) this.glows.push({ p: V3(x, y, z), c: [[1, .92, .72], [1, .62, .3], [.8, .9, 1]][k], s: 6, lay: 'now' }); buildAirfield(layers, mats); const apron = (g, lay, x, z, r, s = 1) => { const c = Math.cos(.17), n = Math.sin(.17); g.position.set(-2313 + c * x + n * z, 1.75 * s, 690 - n * x + c * z); g.rotation.y = .17 + r; g.scale.setScalar(s); layers[lay].add(g); }; for (let i = 0; i < (lite ? 2 : 5); i++) apron(biplane(mats), 'jp', 330 + i * 62, -122, 0, 1.5); for (let i = 0; i < 2; i++) apron(transport(mats), 'paved', 400 + i * 150, -118, 0, 1.3);
     for (const s of strings) lanterns.push([...s, 'now']);
-    const tower = dropTankTower(mats); tower.position.set(-243, 0, -12); tower.rotation.y = .4; layers.paved.add(tower);
+    const tower = dropTankTower(mats); tower.position.set(0, 0, -17); layers.now.add(tower); this.colliders.push({ x: 0, z: -17, hw: 1, hd: 1, th: 0, lay: 'now' });
     const gen = this.houses.find(h => h.special === 'general'), sun = this.houses.find(h => h.special === 'sun'); this.general = gen;
     this.plaques(gen, sun); this.shops(); this.lanterns(lanterns); progress(.76, '邀請飛行員與眷村長輩就位'); await tick();
     // ---- 可點擊物件 ----
     const add = (id, p, r, lay, act) => this.items.push({ type: 'object', id, title: OBJECTS[id][0], text: OBJECTS[id][1], pos: p, r, lay, act });
-    add('general', V3(gen.cx, 5, gen.cz), 6, 'all'); add('sun', V3(sun.cx, 5, sun.cz), 8, 'all'); let water = 0; add('tower', V3(-243, 6, -12), 3.5, 'paved', () => { water = 7; return 'water'; }); this.anim.push((t, dt) => { water = Math.max(0, water - dt); const s = tower.userData.stream; s.visible = water > 0; s.scale.x = 1 + Math.sin(t * 30) * .12; });
-    add('clock', V3(...art.spots.clockPos), 3, 'now', () => { art.spots.clock.forEach(f => f()); return 'gear'; }); add('maker', V3(...art.spots.makerPos), 3.4, 'now', () => { art.spots.maker(); return 'engine'; }); add('timegate', V3(...art.spots.gatePos), 3, 'now', () => 'chime');
+    add('general', V3(gen.cx, 5, gen.cz), 6, 'all'); add('sun', V3(sun.cx, 5, sun.cz), 8, 'all'); add('tower', V3(0, 4.2, -17), 2.6, 'now', () => 'gear'); const wing = this.houses.find(h => h.special === 'wing'); add('wing', V3(wing.cx, 4, wing.cz), 7, 'all');
+    add('clock', V3(...art.spots.clockPos), 3, 'now', () => { art.spots.clock.forEach(f => f()); return 'gear'; }); add('clock', V3(...art.spots.clockPos2), 3, 'now', () => { art.spots.clock.forEach(f => f()); return 'gear'; }); add('moon', V3(...art.spots.moonPos), 2.6, 'now', () => 'chime'); add('maker', V3(...art.spots.makerPos), 3.4, 'now', () => { art.spots.maker(); return 'engine'; }); add('timegate', V3(...art.spots.gatePos), 3, 'now', () => 'chime');
     for (const h of this.houses.filter(h => h.shelter && (h.special || h.i % 3 === 0))) add('shelter', V3(h.shelter[0], 1, h.shelter[1]), 1.7, h.zone === 'desheng' || h.zone === 'kongxiang' ? 'old' : 'all');
     for (const h of this.houses.filter(h => h.tank && (h.special || h.i % 3 === 1))) add('tank', V3(h.tank[0], .7, h.tank[1]), 1.2, h.zone === 'desheng' || h.zone === 'kongxiang' ? 'old' : 'all', () => 'water');
     add('gate', V3(gen.gate[0], 1.4, gen.gate[1]), 1.5, 'all', () => 'knock'); for (const i of [4, 23, 36, 60]) { const h = this.houses[i]; if (h?.gate) add('gate', V3(h.gate[0], 1.4, h.gate[1]), 1.5, 'all', () => 'knock'); }
-    add('banyan', V3(36, 4, -14.5), 3, 'all', () => 'wind'); add('magnolia', V3(14.2, 4.6, -17), 1.9, 'all', () => 'wind'); add('lantern', V3(5, 4.4, -52), 2, 'now', () => 'toggleNight');
+    add('banyan', V3(13, 4, -46), 3, 'all', () => 'wind'); add('magnolia', V3(14.2, 4.6, -17), 1.9, 'all', () => 'wind'); add('lantern', V3(-3, 4.6, -52), 2, 'now', () => 'toggleNight');
     // ---- 懷舊物件 ----
     const radio = this.radio(); radio.position.set(17.2, .55, -19.2); layers.all.add(radio); add('radio', V3(17.2, 1, -19.2), .8, 'all', () => 'radio');
     const bikeP = bicycle(mats); [[24.6, -11.2, 1.4, 'all'], [-70, -50.6, 1.55, 'old'], [-52, 44.6, 1.6, 'all'], [-60, 7.2, 1.5, 'all'], [66, -50.5, 1.5, 'paved']].forEach(([x, z, r, lay]) => { const b = bikeP.clone(); b.position.set(x, .06, z); b.rotation.y = r; layers[lay].add(b); let k = 0; const d = [Math.sin(r), Math.cos(r)]; add('bicycle', V3(x, .8, z), .9, lay, () => { k = 4; return 'bell'; }); this.anim.push((t, dt) => { if (k > 0) { k = Math.max(0, k - dt); const s = Math.sin((4 - k) / 4 * Math.PI) * 6; b.position.set(x + d[0] * s, .06, z + d[1] * s); } }); });
@@ -62,11 +64,12 @@ export class World {
   }
   plaques(gen, sun) {
     const put = (h, t, sub, lay, bg) => { const s = sign(t, 2.1, .62, { bg, fg: '#fff4dc', sub, size: 130 }); s.position.set(h.gate[0] + Math.cos(h.th) * 2.7, 1.05, h.gate[1] - Math.sin(h.th) * 2.7); s.position.x += h.front[0] * .2; s.position.z += h.front[1] * .2; s.rotation.y = h.th; this.layers[lay].add(s); this.signMats(s); };
-    put(gen, '將軍之屋', '青島街 106 號', 'now', '#26413c'); put(sun, '孫立人將軍行館', '中山路 61 號', 'now', '#5a2119');
+    put(gen, '將軍之屋', '青島街 106 號', 'now', '#26413c'); const s = sign('孫立人將軍行館', 3.5, .8, { bg: '#141414', fg: '#fff', size: 120 }), c = Math.cos(sun.th), n = Math.sin(sun.th); s.position.set(sun.gate[0] + c * 4.6 + n * .2, .78, sun.gate[1] - n * 4.6 + c * .2); s.rotation.y = sun.th; this.layers.now.add(s); this.signMats(s);
+    const v = sign('勝利星村', 3.2, .8, { bg: '#2c8c86', fg: '#fff6e2', size: 170 }); v.position.set(gen.gate[0], 3.32, gen.gate[1]); v.rotation.y = gen.th; this.layers.now.add(v); this.signMats(v);
   }
   signMats(s) { for (const m of [].concat(s.material)) if (m.userData.night) this.nightMats.push(m); }
   shops() {
-    const near = p => this.houses.filter(h => h.zone === 'shengli' && h.gate).reduce((a, b) => Math.hypot(a.cx - p[0], a.cz - p[1]) < Math.hypot(b.cx - p[0], b.cz - p[1]) ? a : b), B = new Builder();
+    const near = p => this.houses.filter(h => h.zone === 'shengli' && h.gate && !h.special).reduce((a, b) => Math.hypot(a.cx - p[0], a.cz - p[1]) < Math.hypot(b.cx - p[0], b.cz - p[1]) ? a : b), B = new Builder();
     for (const s of SHOPS) {
       const h = near(s.at), c = Math.cos(h.th), n = Math.sin(h.th), at = (x, z) => [h.gate[0] + c * x + n * z, h.gate[1] - n * x + c * z];
       const m = sign(s.name, 2.7, .72, { bg: s.bg, fg: s.fg, size: 140 }), p = at(0, .1); m.position.set(p[0], 2.72, p[1]); m.rotation.y = h.th; this.layers.now.add(m); this.signMats(m);
