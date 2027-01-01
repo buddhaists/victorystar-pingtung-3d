@@ -1,3 +1,4 @@
+/*! © 2026 David Kao. Licensed under CC BY-NC-ND 4.0. SPDX-License-Identifier: CC-BY-NC-ND-4.0 */
 import * as THREE from 'three';
 
 /** 可重現的亂數，讓每次載入的村子都長得一樣。 */

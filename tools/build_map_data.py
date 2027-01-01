@@ -1,3 +1,4 @@
+# © 2026 David Kao. Licensed under CC BY-NC-ND 4.0. SPDX-License-Identifier: CC-BY-NC-ND-4.0
 """把 OpenStreetMap (Overpass JSON) 轉成場景用的 js/data/map-data.js
 
 用法：python tools/build_map_data.py osm.json js/data/map-data.js

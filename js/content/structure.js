@@ -1,3 +1,4 @@
+/*! © 2026 David Kao. Licensed under CC BY-NC-ND 4.0. SPDX-License-Identifier: CC-BY-NC-ND-4.0 */
 // 建築結構解析：part 對應 studio.js 的部件；lift 為拆解時上移的比例。
 export const PARTS = [
   { id: 'base', name: '洗石子基座', jp: '布基礎', text: '以水泥拌小石粒塗抹後，用清水洗去表面泥漿，露出石粒。它把木地板架離地面約五十公分，阻隔濕氣與白蟻，牆腳的通風口則讓空氣在地板下流動。', look: '牆腳細小石粒與直條鐵柵' },

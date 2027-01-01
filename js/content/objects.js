@@ -1,3 +1,4 @@
+/*! © 2026 David Kao. Licensed under CC BY-NC-ND 4.0. SPDX-License-Identifier: CC-BY-NC-ND-4.0 */
 // 可點擊物件的說明。act 是點擊後的動作名稱（由 world/index.js 執行）。
 export const OBJECTS = {
   general: ['將軍之屋', '建於 1937 年的高等官舍，白牆黑瓦，入口在屋身轉角的平板雨庇下。北側的兩層樓是戰後增建。戰後是歷任陸軍官校校長宿舍，住過三十多位將軍。'],

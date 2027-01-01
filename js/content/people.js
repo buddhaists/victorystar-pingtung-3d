@@ -1,3 +1,4 @@
+/*! © 2026 David Kao. Licensed under CC BY-NC-ND 4.0. SPDX-License-Identifier: CC-BY-NC-ND-4.0 */
 // 場景人物。皆為依歷史情境創作的虛構角色，不代表真實個人。
 // road/x/z/off：站在哪條路旁；at：直接指定座標；walk：沿路來回走動的 x 範圍。
 export const PEOPLE = [

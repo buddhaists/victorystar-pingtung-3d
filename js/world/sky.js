@@ -1,3 +1,4 @@
+/*! © 2026 David Kao. Licensed under CC BY-NC-ND 4.0. SPDX-License-Identifier: CC-BY-NC-ND-4.0 */
 import * as THREE from 'three';
 import { rng } from './builder.js';
 import { cloudTex } from './textures.js';

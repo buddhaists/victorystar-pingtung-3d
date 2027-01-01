@@ -1,3 +1,4 @@
+/*! © 2026 David Kao. Licensed under CC BY-NC-ND 4.0. SPDX-License-Identifier: CC-BY-NC-ND-4.0 */
 const CREAM = '#efe5cc', RED = '#d8432f', FACE = '#141b1a', DIM = '#8f9a90', F = '"Bahnschrift","DIN Alternate","Roboto Condensed","Noto Sans TC",sans-serif';
 /** 飛行儀表：高度、姿態、航向、空速。 */
 export class Instruments {

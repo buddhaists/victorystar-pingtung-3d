@@ -1,3 +1,4 @@
+/*! © 2026 David Kao. Licensed under CC BY-NC-ND 4.0. SPDX-License-Identifier: CC-BY-NC-ND-4.0 */
 /* 環境音與音效：全部以 Tone.js 即時合成，不需任何音檔，離線可用。 */
 export class Sound {
   constructor() { this.ready = false; this.on = true; this.vol = .7; this.night = 0; this.plane = 0; this.t = 0; }

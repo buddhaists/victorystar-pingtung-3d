@@ -1,3 +1,4 @@
+/*! © 2026 David Kao. Licensed under CC BY-NC-ND 4.0. SPDX-License-Identifier: CC-BY-NC-ND-4.0 */
 import map from '../data/map-data.js';
 const X0 = -330, X1 = 830, Z0 = -275, Z1 = 600;
 export class Minimap {

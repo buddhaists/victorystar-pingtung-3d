@@ -79,7 +79,7 @@ python -m http.server 8377
 
 第一次連線開啟後，全部檔案會存進裝置，之後沒有網路也能使用。支援的瀏覽器可在「設定」按「安裝到裝置」；iPhone 與 iPad 請用 Safari 的「加入主畫面」。
 
-> **修改檔案後請記得**：把 `sw.js` 第 2 行的 `VERSION` 改成新的號碼，否則使用者會繼續看到舊版。新增檔案時，也要把路徑加進同一個檔案的 `FILES` 清單。
+> **修改檔案後請記得**：把 `sw.js` 第 3 行的 `VERSION` 改成新的號碼，否則使用者會繼續看到舊版。新增檔案時，也要把路徑加進同一個檔案的 `FILES` 清單。
 
 ## 效能
 
@@ -99,6 +99,7 @@ python -m http.server 8377
 
 ```text
 ├── index.html              首頁
+├── LICENSE                 CC BY-NC-ND 4.0 授權條款
 ├── manifest.json           PWA 設定
 ├── sw.js                   Service Worker（離線快取）
 ├── css/style.css           版面與響應式樣式
@@ -157,8 +158,21 @@ python -m http.server 8377
 
 ## 授權與標示
 
-- 地圖資料 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，採 ODbL 1.0。發布時請保留畫面上的標示。
+© 2026 David Kao。本網站（程式碼、文字、3D 模型、材質、圖示與聲音設計）採用[創用 CC 姓名標示─非商業性─禁止改作 4.0 國際授權條款](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hant)（CC BY-NC-ND 4.0），條款全文見 [`LICENSE`](LICENSE)。
+
+- **可以**：重製、散布、傳輸本著作。
+- **必須**：標示姓名「David Kao」，並附上授權條款連結。
+- **不可以**：為商業目的使用，或散布修改後的版本。
+
+建議標示方式：
+
+> 「飛越勝利星村創意生活園區（屏東市）3D 地景地圖」，David Kao，採 CC BY-NC-ND 4.0 授權。
+
+以下第三方內容**不在**上述授權範圍，依各自的條款使用：
+
+- 地圖資料（`js/data/map-data.js`） © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，採 ODbL 1.0。發布時請保留畫面上的標示。
 - Three.js 與 Tone.js 採 MIT 授權，授權文件在 `vendor/`。
-- 材質、模型與環境音效均由程式產生，未使用外部圖片或錄音。
+
+材質、模型與環境音效均由程式產生，未使用外部圖片或錄音。
 
 本專案為教學用途，並非勝利星村創意生活園區的官方網站。開放時間與展覽資訊請以官方公告為準。

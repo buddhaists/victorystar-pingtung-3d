@@ -1,3 +1,4 @@
+/*! © 2026 David Kao. Licensed under CC BY-NC-ND 4.0. SPDX-License-Identifier: CC-BY-NC-ND-4.0 */
 // 導覽站點。target：注視點；r/h：鏡頭水平距離與高度；a：起始方位角（度，0=東、90=南）；sweep：解說期間環繞角度。
 // basis：考據註記，會顯示在景點資訊面板。
 export const STOPS = [

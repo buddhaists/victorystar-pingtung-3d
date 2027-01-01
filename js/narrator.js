@@ -1,3 +1,4 @@
+/*! © 2026 David Kao. Licensed under CC BY-NC-ND 4.0. SPDX-License-Identifier: CC-BY-NC-ND-4.0 */
 /* 語音導覽：優先使用臺灣語音（zh-TW）；沒有語音時以字幕計時播放。 */
 const FAV = [/HsiaoChen|曉臻/i, /HsiaoYu|曉雨/i, /YunJhe|雲哲/i, /Google.*(國語|臺灣|台灣)/i, /Mei-?Jia|美佳/i, /Hanhan|涵涵/i, /Yating|雅婷/i, /Zhiwei|志威/i];
 const norm = l => (l || '').replace('_', '-').toLowerCase();
